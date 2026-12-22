@@ -192,7 +192,7 @@ static unsigned char * read_input(FILE *f, unsigned char *bufptr, size_t *size)
 
 	/* Fill the last part of the buffer capacity with zero */
 	memset((buffer+count), 0, capacity-count);
-	*size = capacity;
+	*size = count;
 
 	return buffer;
 }
@@ -200,6 +200,9 @@ static unsigned char * read_input(FILE *f, unsigned char *bufptr, size_t *size)
 static int parse_xml_input(const unsigned char *buffer, size_t length, unsigned int device, const char *output)
 {
 	EsiData *esi = esi_init_string(buffer, length);
+	if (esi == NULL)
+		return -1;
+
 	//esi_print_xml(esi);
 
 	int include_pdo_strings = g_add_pdo_mapping || g_print_content;
@@ -337,7 +340,7 @@ int main(int argc, char *argv[])
 		while (*xml_start != '<')
 			xml_start++;
 
-		ret = parse_xml_input(xml_start, eeprom_length, device, output);
+		ret = parse_xml_input(xml_start, eeprom_length - (xml_start - eeprom), device, output);
 		break;
 
 	case SIIEEPROM:
